@@ -109,12 +109,65 @@ impl RetryConfig {
         let delay = base_delay.min(self.max_delay_ms as f64) as u64;
 
         if self.jitter {
-            // Add up to 25% jitter
-            let jitter_range = delay as f64 * 0.25;
-            let jitter = (rand::random::<f64>() * jitter_range) as u64;
-            Duration::from_millis(delay + jitter)
+            Duration::from_millis(jittered_delay_ms(
+                delay,
+                self.max_delay_ms,
+                rand::random::<f64>(),
+            ))
         } else {
             Duration::from_millis(delay)
+        }
+    }
+}
+
+/// Add up to 25% jitter to `delay_ms` without exceeding `max_delay_ms`.
+///
+/// `roll` is a uniform sample in `[0, 1)`. Below the ceiling the wait is drawn
+/// from `[delay, delay + 25%)`, as before. When that window would cross the
+/// ceiling it is shifted down to end at `max_delay_ms`, so saturated retries
+/// keep the same 25% spread instead of overshooting (or all landing on one instant).
+fn jittered_delay_ms(delay_ms: u64, max_delay_ms: u64, roll: f64) -> u64 {
+    let jitter_range = delay_ms as f64 * 0.25;
+    let jitter = (roll * jitter_range) as u64;
+    let start = delay_ms.min(max_delay_ms.saturating_sub(jitter_range as u64));
+    start.saturating_add(jitter).min(max_delay_ms)
+}
+
+#[cfg(test)]
+mod jitter_bounds_tests {
+    use super::jittered_delay_ms;
+
+    // Largest f64 below 1.0, the highest roll `rand::random::<f64>()` can return.
+    const HIGH: f64 = 1.0 - f64::EPSILON / 2.0;
+
+    #[test]
+    fn saturated_delay_stays_within_cap_for_low_mid_high_rolls() {
+        // delay already at the 5000 ms cap: window shifts to [3750, 5000)
+        assert_eq!(jittered_delay_ms(5000, 5000, 0.0), 3750);
+        assert_eq!(jittered_delay_ms(5000, 5000, 0.5), 4375);
+        assert_eq!(jittered_delay_ms(5000, 5000, 0.8), 4750);
+        assert_eq!(jittered_delay_ms(5000, 5000, HIGH), 4999);
+    }
+
+    #[test]
+    fn window_that_would_cross_cap_is_shifted_below_it() {
+        // 4500 + 25% (1125) crosses 5000: window shifts to [3875, 5000)
+        assert_eq!(jittered_delay_ms(4500, 5000, 0.0), 3875);
+        assert_eq!(jittered_delay_ms(4500, 5000, HIGH), 4999);
+    }
+
+    #[test]
+    fn window_below_cap_is_unchanged() {
+        assert_eq!(jittered_delay_ms(4000, 5000, 0.0), 4000);
+        assert_eq!(jittered_delay_ms(4000, 5000, 0.5), 4500);
+        assert_eq!(jittered_delay_ms(4000, 5000, HIGH), 4999);
+        assert_eq!(jittered_delay_ms(100, 5000, 0.5), 112);
+    }
+
+    #[test]
+    fn zero_cap_is_zero() {
+        for roll in [0.0, 0.5, HIGH] {
+            assert_eq!(jittered_delay_ms(0, 0, roll), 0);
         }
     }
 }
