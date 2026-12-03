@@ -22,4 +22,13 @@ ignore = [
     # ark-ff 0.4 via cosmwasm-crypto 2.x; no replacement available without
     # upstream changes.
     "RUSTSEC-2024-0436",
+
+    # curve25519-dalek 4.1.3: wrong scalar multiplication results in the
+    # AVX-512 backend. Only fixed in >=5.1.0, and every cosmwasm-crypto release
+    # (2.2.x, 2.3.x, 3.0.x) requires ^4.1.3, so no update can reach it. On 4.x
+    # the AVX-512 backend is only compiled on a nightly toolchain; CI and
+    # release builds use stable, which selects the unaffected serial/AVX2
+    # backends. This toolkit does not call Edwards/Ristretto scalar
+    # multiplication itself.
+    "RUSTSEC-2026-0620",
 ]
