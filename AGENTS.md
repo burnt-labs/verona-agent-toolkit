@@ -192,3 +192,9 @@ This project is indexed by GitNexus as **verona-agent-toolkit** (4075 symbols, 7
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+## Learned rules
+
+<!-- tribunal:learned-rules:start -->
+- Before adding a `cargo audit` advisory to `.cargo/audit.toml`'s ignore list, check whether a dependency update can resolve it; document beside each ignore why an update cannot fix it and any relevant exposure limitations.
+<!-- tribunal:learned-rules:end -->
