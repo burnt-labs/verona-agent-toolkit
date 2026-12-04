@@ -294,55 +294,30 @@ Treat Treasury `xion17vg5l9za4768g0hnxezltgnu4h7eleqdcmwark2uuz2s4z5q4dfsr80vvm`
 
 ## Release Process
 
-We use an **automated release pipeline** combining:
-- **[release-please](https://github.com/google-github-actions/release-please-action)**: Generates Release PRs with version bumps and CHANGELOG
-- **[cargo-dist](https://axodotdev.github.io/cargo-dist/)**: Builds cross-platform binaries and publishes GitHub Releases
+Releases are tag-driven and built by **[cargo-dist](https://axodotdev.github.io/cargo-dist/)**,
+which builds cross-platform binaries and installers and creates the GitHub Release.
 
 See the full [Release Process Documentation](docs/release.md) for details.
 
-### Automated Release Flow
+### Release Flow
 
 ```
 1. Developer commits (conventional commits required)
 2. PR merged to main
-3. release-please creates/updates Release PR
-4. Maintainer reviews and merges Release PR
-5. Tag created automatically (v0.X.X)
-6. cargo-dist builds and publishes release
+3. A maintainer opens a release PR: version in Cargo.toml, CHANGELOG.md section
+4. Release PR merged
+5. Maintainer pushes a signed tag equal to the version (no `v`, e.g. 0.14.2)
+6. The tag push runs cargo-dist, which builds and publishes the release
 ```
-
-### For Maintainers: Releasing
-
-1. **Review the Release PR** that release-please creates automatically
-2. **Check the CHANGELOG** is accurate
-3. **Merge the Release PR** when ready
-4. **Done!** The tag triggers cargo-dist to build and publish
 
 ### Commit Requirements for Releases
 
-- **All commits** must follow conventional commits format
-- `feat:` commits → included in minor version bump
-- `fix:` commits → included in patch version bump
+- **All commits** must follow conventional commits format; the maintainer picks the next version
+  from them
+- `feat:` commits → minor version bump
+- `fix:` commits → patch version bump
 - `feat!:` or `BREAKING CHANGE:` → major version bump
-- `chore:`, `docs:`, `test:`, etc. → no version bump
-
-### Manual Release (Emergency Only)
-
-If you need to release manually:
-
-```bash
-# 1. Update version
-# Edit Cargo.toml version
-
-# 2. Update CHANGELOG
-# Add new version section
-
-# 3. Commit and tag
-git add Cargo.toml CHANGELOG.md
-git commit -m "chore(release): prepare for v0.X.X"
-git tag -a v0.X.X -m "Release v0.X.X"
-git push origin main --tags
-```
+- `chore:`, `docs:`, `test:`, etc. → no version bump on their own
 
 ## Getting Help
 

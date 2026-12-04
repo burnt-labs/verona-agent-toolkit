@@ -7,16 +7,16 @@ members = ["cargo:."]
 cargo-dist-version = "0.31.0"
 # CI backends to support
 ci = "github"
-# Dispatch releases manually from release-please instead of tag-push events
-dispatch-releases = true
-# Reuse the GitHub Release created by release-please
-create-release = false
 # Extra GitHub build setup steps (used to inject env vars, etc.)
 github-build-setup = "dist/build-setup.yml"
 # The installers to generate for each app
 installers = ["shell", "powershell"]
 # Target platforms to build apps for (Rust target-triple syntax)
 targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+# release.yml carries a hand-written header (the github-workflows exception
+# record), so dist must not rewrite or reject it. See that header for how to
+# regenerate the workflow.
+allow-dirty = ["ci"]
 # Path that installers should place binaries in
 install-path = "CARGO_HOME"
 # Whether to install an updater program
@@ -25,3 +25,11 @@ install-updater = false
 [dist.github-custom-runners]
 # Run the non-build jobs (plan, global artifacts, host, announce) on Ubicloud
 global = "ubicloud-standard-2"
+
+[dist.github-action-commits]
+# Every `uses:` in the generated release.yml is pinned to a full commit SHA
+# (burnt-labs/github-workflows invariant). Each value is the commit the major
+# tag dist would otherwise float on pointed at when pinned.
+"actions/checkout" = "d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0"
+"actions/upload-artifact" = "b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0"
+"actions/download-artifact" = "37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0"
