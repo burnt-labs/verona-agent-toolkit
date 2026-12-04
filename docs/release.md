@@ -1,21 +1,27 @@
 # Release Process
 
-This document describes the automated release workflow for the Verona Agent Toolkit.
+This document describes how the Verona Agent Toolkit is released.
 
 ## Overview
 
-We use a fully automated release pipeline combining:
+Releases are tag-driven. A person decides the version in an ordinary pull request, and pushing
+a tag for that version builds and publishes the release:
 
 | Tool | Purpose |
 |------|---------|
-| **[release-please](https://github.com/googleapis/release-please-action)** | Generates Release PRs with version bumps and CHANGELOG |
-| **[cargo-dist](https://axodotdev.github.io/cargo-dist/)** | Builds cross-platform binaries and publishes releases |
+| **[cargo-dist](https://axodotdev.github.io/cargo-dist/)** | Builds cross-platform binaries and installers and creates the GitHub Release |
+
+`.github/workflows/release.yml` is a sanctioned exception to the organization's shared workflows
+(burnt-labs/github-workflows): no shared flow builds Rust binaries or GitHub Release assets. Its
+header lists the gaps. Nothing in the pipeline commits or pushes to the repository.
 
 ## Release Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  Developer commits with conventional commits (feat/fix/etc)     │
+│  Release PR (written by a person)                               │
+│  • Bumps `version` in Cargo.toml (and Cargo.lock)               │
+│  • Adds the CHANGELOG.md section for that version               │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -23,31 +29,16 @@ We use a fully automated release pipeline combining:
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  release-please-action runs                                     │
-│  • Analyzes commits since last release                          │
-│  • Creates/updates Release PR with:                             │
-│    - Version bump in Cargo.toml                                 │
-│    - Updated CHANGELOG.md                                       │
+│  Maintainer pushes a signed tag equal to the version            │
+│  (no `v`, e.g. `0.14.2`) at the merge commit                    │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  Maintainer reviews Release PR                                  │
-│  • Check CHANGELOG accuracy                                     │
-│  • Verify version bump is correct                               │
-└─────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Merge Release PR                                               │
-│  • release-please creates the release tag                       │
-│  • release-please creates the GitHub Release                    │
-└─────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  release-please dispatches cargo-dist workflow                  │
+│  The tag push runs release.yml (cargo-dist)                     │
 │  • Builds binaries for all platforms                            │
 │  • Generates installers and checksums                           │
-│  • Uploads artifacts to the existing GitHub Release             │
-│  • Finalizes the release metadata after artifacts are attached  │
+│  • Creates the GitHub Release with the artifacts attached,      │
+│    notes taken from the CHANGELOG.md section                    │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -77,6 +68,8 @@ Each release includes pre-built binaries for:
 
 ### Version Bump Rules
 
+Nothing computes the version for you; use the commits since the last tag to pick it:
+
 | Commit Type | Version Impact | Example |
 |-------------|----------------|---------|
 | `feat:` | Minor bump (0.2.0 → 0.3.0) | New features |
@@ -103,38 +96,27 @@ BREAKING CHANGE: The callback server now requires explicit port.
 
 ### Releasing a New Version
 
-1. **Wait for Release PR** - release-please automatically creates a Release PR when features/fixes are merged
+1. **Open the release PR** on a branch from `main`:
+   - Set `version` in `Cargo.toml` and run `cargo check` so `Cargo.lock` follows.
+   - Add a `## [X.Y.Z](https://github.com/burnt-labs/verona-agent-toolkit/compare/<previous>...X.Y.Z) (YYYY-MM-DD)`
+     section to the top of `CHANGELOG.md` listing the changes since the previous tag
+     (`git log <previous>..origin/main --oneline`).
+   - Title it `chore(release): X.Y.Z`.
 
-2. **Review the Release PR**:
-   - Check CHANGELOG entries are accurate
-   - Verify version bump is correct
-   - Edit the PR description if needed
+2. **Merge it** once CI is green.
 
-3. **Merge the Release PR**:
-   - This creates the version tag and GitHub Release
-   - The `release-please.yml` workflow dispatches `release.yml`
-   - cargo-dist builds artifacts and uploads them to the existing release
+3. **Tag the merge commit** and push the tag:
+   ```bash
+   git fetch origin main
+   git tag -s -m X.Y.Z X.Y.Z origin/main   # check origin/main is the release PR's merge commit
+   git push origin X.Y.Z
+   ```
+   Tags are a bare `X.Y.Z`: no `v` prefix (matching every release since 0.4.1) and no suffix.
+   The workflow ignores or rejects any other tag name, because dist expands the tag into shell
+   scripts. The tag must equal the `Cargo.toml` version, or dist refuses to build.
 
-4. **Done!** Monitor the [Actions tab](https://github.com/burnt-labs/verona-agent-toolkit/actions) for build status
-
-### Release PR Example
-
-```markdown
-## 0.3.0 (2026-03-10)
-
-### Features
-
-* **treasury:** add batch withdrawal support (#123)
-* **auth:** add token caching (#120)
-
-### Bug Fixes
-
-* **oauth:** handle PKCE edge case (#125)
-
-### Documentation
-
-* update installation instructions (#122)
-```
+4. **Watch the `Release` run** in the [Actions tab](https://github.com/burnt-labs/verona-agent-toolkit/actions).
+   It creates the GitHub Release with the binaries, installers and checksums attached.
 
 ## Installing from a Release
 
@@ -178,12 +160,6 @@ Each release includes:
 
 ## Troubleshooting
 
-### Release PR Not Created
-
-- Ensure commits follow conventional format
-- Check that commits have `feat:` or `fix:` type
-- Verify release-please workflow ran successfully
-
 ### Build Failed
 
 1. Check the GitHub Actions logs
@@ -194,34 +170,10 @@ Each release includes:
 
 ### Re-running a Failed Release
 
-1. Delete the GitHub release (if created)
-2. Delete the tag:
-   ```bash
-   git tag -d v0.X.X
-   git push --delete origin v0.X.X
-   ```
-3. Re-run the `Release` workflow with the same tag in the `tag` input, or rerun `Release Please` if the release was not created
-
-## Manual Release (Emergency Only)
-
-If automation fails, you can release manually:
-
-```bash
-# 1. Update version
-# Edit Cargo.toml version field
-
-# 2. Update CHANGELOG.md
-# Add new version section
-
-# 3. Update manifest
-# Edit .release-please-manifest.json
-
-# 4. Commit, tag, and push
-git add Cargo.toml CHANGELOG.md .release-please-manifest.json
-git commit -m "chore(release): v0.X.X"
-git tag -a v0.X.X -m "Release v0.X.X"
-git push origin main --tags
-```
+1. Re-run the failed jobs of the `Release` run (`gh run rerun <id> --failed`) when the cause was
+   transient.
+2. If the build needs a code change, fix it by PR and release the next patch version. Don't move
+   or re-push a published tag.
 
 ## OAuth Client ID Configuration
 
@@ -256,24 +208,22 @@ The `cargo-dist` workflow (`.github/workflows/release.yml`) uses `github-build-s
 
 ## Triggering Model
 
-The release pipeline intentionally avoids relying on tag-push events from `release-please`, because tags created with the default GitHub Actions `GITHUB_TOKEN` do not trigger downstream workflows.
-
-- `release-please.yml` runs on pushes to `main`
-- When a release is created, it dispatches `release.yml` with `workflow_dispatch`
-- `release.yml` receives the release tag through its `tag` input and uploads artifacts to the existing release
+- `release.yml` runs on pushes of bare `X.Y.Z` tags (`[0-9]+.[0-9]+.[0-9]+`), and on pull
+  requests, where it only runs `dist plan`.
+- A tag pushed by a person starts the workflow. Tags created with the Actions `GITHUB_TOKEN`
+  would not, which is why the old release-please setup had to dispatch it instead.
+- The organization does not let GitHub Actions open pull requests, so no bot maintains a version
+  pull request: the release PR is written by hand.
 
 ## Configuration Files
 
 | File | Purpose |
 |------|---------|
-| `release-please-config.json` | release-please configuration |
-| `.release-please-manifest.json` | Current version tracking |
-| `dist-workspace.toml` | cargo-dist configuration (including GitHub build setup and release dispatch mode) |
-| `.github/workflows/release-please.yml` | Release PR automation |
-| `.github/workflows/release.yml` | Binary build automation |
+| `dist-workspace.toml` | cargo-dist configuration (targets, installers, build setup, runners, action pins) |
+| `.github/workflows/release.yml` | Binary build and release, generated by cargo-dist plus hand edits (exception header, strict tag trigger, tag validation) |
+| `.github/workflows/dist/build-setup.yml` | Build steps dist injects before `dist build` (OAuth client IDs) |
 
 ## See Also
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md) - Commit conventions and PR process
 - [cargo-dist documentation](https://axodotdev.github.io/cargo-dist/)
-- [release-please documentation](https://github.com/googleapis/release-please-action)
