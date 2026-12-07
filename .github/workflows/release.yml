@@ -1,5 +1,6 @@
 # Sanctioned bespoke release flow (burnt-labs/github-workflows AGENTS.md,
-# "The shape", rule 3). The gaps that keep it off the shared flows:
+# "The shape", rule 3; approved in https://linear.app/burnt/issue/ENG-2076).
+# The gaps that keep it off the shared flows:
 #
 # - No shared flow builds or releases Rust. github-workflows' npm flows publish
 #   npm packages, the Cloudflare, Phala and Modal flows deploy services, and
