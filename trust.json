@@ -3,8 +3,8 @@
     "memory/INDEX.md": "c1b55ff32ba65ff32b9cb860b73d1a49019390e694512a2891096bb9b936dce4",
     "memory/notes/release-build-oauth-configuration-hook.md": "adff5c9b62fb38ce110292968209969d97b0a27b322fef8b886025764b82b4d1",
     "memory/notes/retry-delay-cap-must-include-jitter.md": "be5fbd0fde5c91dcfc83061c43e1547445837e6fa4afe547144b311a8b893157",
-    "stats.json": "adb0d566dd16511c7bd1a8e617814c70a5d0c5386ea89ed4a72a31a55c4b6769"
+    "stats.json": "116ec98f952133beecd4ec808ef02ab7c6636a7786e4aeea84514ad972f5f28a"
   },
-  "sealed": "b2081401ca100b479c3308a577a4528f4d0424f3",
+  "sealed": "580f87198d6d16862e577daa37ae675342fbc846",
   "version": 1
 }
