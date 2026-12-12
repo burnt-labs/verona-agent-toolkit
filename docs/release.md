@@ -129,7 +129,7 @@ curl --proto '=https' --tlsv1.2 -LsSf \
 
 # Specific version
 curl --proto '=https' --tlsv1.2 -LsSf \
-  https://github.com/burnt-labs/verona-agent-toolkit/releases/download/v0.3.0/verona-agent-toolkit-installer.sh | sh
+  https://github.com/burnt-labs/verona-agent-toolkit/releases/download/0.14.1/verona-agent-toolkit-installer.sh | sh
 ```
 
 ### Using the PowerShell Installer (Windows)
@@ -139,7 +139,7 @@ curl --proto '=https' --tlsv1.2 -LsSf \
 powershell -c "irm https://github.com/burnt-labs/verona-agent-toolkit/releases/latest/download/verona-agent-toolkit-installer.ps1 | iex"
 
 # Specific version
-powershell -c "irm https://github.com/burnt-labs/verona-agent-toolkit/releases/download/v0.3.0/verona-agent-toolkit-installer.ps1 | iex"
+powershell -c "irm https://github.com/burnt-labs/verona-agent-toolkit/releases/download/0.14.1/verona-agent-toolkit-installer.ps1 | iex"
 ```
 
 ### Manual Installation
