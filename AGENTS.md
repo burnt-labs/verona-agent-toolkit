@@ -197,4 +197,5 @@ This project is indexed by GitNexus as **verona-agent-toolkit** (4075 symbols, 7
 
 <!-- tribunal:learned-rules:start -->
 - Before adding a `cargo audit` advisory to `.cargo/audit.toml`'s ignore list, check whether a dependency update can resolve it; document beside each ignore why an update cannot fix it and any relevant exposure limitations.
+- When preparing a release PR, update the package version in both `Cargo.toml` and `Cargo.lock` and add the matching version section at the top of `CHANGELOG.md`; follow `docs/release.md` for the tag-driven release process.
 <!-- tribunal:learned-rules:end -->
