@@ -53,7 +53,8 @@ cargo clippy --all-targets --all-features -- -D warnings
 
 ### Commit Messages
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/). This is **required** for automated releases.
+Follow [Conventional Commits](https://www.conventionalcommits.org/). This is **required**: the maintainer picks
+the next release version from the commit types (see [Commit Requirements for Releases](#commit-requirements-for-releases)).
 
 ```
 <type>(<scope>): <description>

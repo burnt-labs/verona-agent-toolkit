@@ -30,6 +30,9 @@ global = "ubicloud-standard-2"
 # Every `uses:` in the generated release.yml is pinned to a full commit SHA
 # (burnt-labs/github-workflows invariant). Each value is the commit the major
 # tag dist would otherwise float on pointed at when pinned.
+# Dependabot (.github/dependabot.yml) bumps the pins in release.yml only.
+# Mirror every bump here in the same pull request, or the next `dist generate`
+# reverts it.
 "actions/checkout" = "d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0"
 "actions/upload-artifact" = "b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0"
 "actions/download-artifact" = "37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0"
