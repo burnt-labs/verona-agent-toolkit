@@ -25,6 +25,17 @@ install-updater = false
 [dist.github-custom-runners]
 # Run the non-build jobs (plan, global artifacts, host, announce) on Ubicloud
 global = "ubicloud-standard-2"
+# Build matrix. dist's defaults are GitHub's standard hosted labels, which get
+# no runner in burnt-labs, so every target names a runner the org has. Linux
+# builds on Ubicloud's Ubuntu 22.04 images keep the binaries' glibc floor.
+x86_64-unknown-linux-gnu = "ubicloud-standard-4-ubuntu-2204"
+aarch64-unknown-linux-gnu = "ubicloud-standard-4-arm-ubuntu-2204"
+# No Windows runner exists in the org: dist cross-compiles with cargo-xwin.
+x86_64-pc-windows-msvc = { runner = "ubicloud-standard-4-ubuntu-2204", host = "x86_64-unknown-linux-gnu" }
+# macOS on the org's hosted larger runners (runner group "macos-latest");
+# the Intel target cross-compiles on Apple Silicon.
+aarch64-apple-darwin = "macos-latest-arm64"
+x86_64-apple-darwin = { runner = "macos-latest-arm64", host = "aarch64-apple-darwin" }
 
 [dist.github-action-commits]
 # Every `uses:` in the generated release.yml is pinned to a full commit SHA
@@ -33,3 +44,7 @@ global = "ubicloud-standard-2"
 "actions/checkout" = "d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0"
 "actions/upload-artifact" = "b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0"
 "actions/download-artifact" = "37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0"
+
+[dist.dependencies.apt]
+# cargo-xwin's C builds (ring) need llvm-ar, which the Ubicloud image lacks.
+llvm = { version = "*", targets = ["x86_64-pc-windows-msvc"] }
