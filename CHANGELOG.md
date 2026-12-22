@@ -5,6 +5,15 @@ All notable changes to the Verona Agent Toolkit will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.3](https://github.com/burnt-labs/verona-agent-toolkit/compare/0.14.2...0.14.3) (2026-12-17)
+
+The first published release since 0.14.1. The 0.14.2 tag never became a release: its build jobs waited for GitHub-hosted runners that the organization doesn't have. 0.14.3 ships the same code, so the fixes listed under 0.14.2 below are part of this release.
+
+
+### CI
+
+* **release:** build every target on runners the organization has. Linux builds run on Ubicloud's Ubuntu 22.04 images (same glibc floor as before), the Windows binary is cross-compiled on Linux with cargo-xwin, and both macOS binaries build on Apple Silicon.
+
 ## [0.14.2](https://github.com/burnt-labs/verona-agent-toolkit/compare/0.14.1...0.14.2) (2026-12-12)
 
 
