@@ -1,10 +1,12 @@
 {
   "files": {
-    "memory/INDEX.md": "e28887c0acd81194991a86a9543c60d5f8fa0d044ee0a5b3210ae6a6e8dd130b",
+    "memory/INDEX.md": "9d4c450eeb8eca6d0b1651183f738a26e763e2de76c9fdd6b3144398f159943e",
     "memory/notes/cargo-dist-action-pin-source.md": "323c560aa39e017bc25f407f9e13602f1a4d45bf4f376825e0097fad5048fc98",
+    "memory/notes/cargo-dist-changelog-section-contract.md": "aac41cea9fe798a0836c4e1e26598aa4abbd9088d3eb32dc77ac83b5bae72259",
+    "memory/notes/cargo-dist-target-runner-mapping.md": "ccf0bb6aa689b58107b8e89bcfafa49c5eb13bbbfb084df624040e6a69e9f89a",
     "memory/notes/cargo-dist-workflow-hand-edits.md": "64e71d2bc3a2e784df1e95de797bd59dd3ffa8c91dc5c6f9028b652658aed232",
     "stats.json": "93afee435c342c895cf10b188fbb72149039cb892421d8771fa286f264bcef56"
   },
-  "sealed": "95175d120763d73b5fdd585353f42283d3695104",
+  "sealed": "ad598be9497e69b9ddd14066b460634c065f8a85",
   "version": 1
 }
