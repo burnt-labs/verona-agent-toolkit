@@ -196,9 +196,13 @@ This project is indexed by GitNexus as **verona-agent-toolkit** (4075 symbols, 7
 ## Learned rules
 
 <!-- tribunal:learned-rules:start -->
+
 - Before adding a `cargo audit` advisory to `.cargo/audit.toml`'s ignore list, check whether a dependency update can resolve it; document beside each ignore why an update cannot fix it and any relevant exposure limitations.
 - When preparing a release PR, update the package version in both `Cargo.toml` and `Cargo.lock` and add the matching version section at the top of `CHANGELOG.md`; follow `docs/release.md` for the tag-driven release process.
 - When updating action SHA pins in `.github/workflows/release.yml`, mirror each bump in `[dist.github-action-commits]` in `dist-workspace.toml` in the same PR so workflow regeneration preserves it.
+- Keep each `## [version]` heading in `CHANGELOG.md` unique; merge duplicate sections and run `cargo test --test changelog` after changelog edits to prevent cargo-dist from silently dropping release notes.
+- When adding or changing release targets, explicitly map each target to an organization-supported runner in `[dist.github-custom-runners]` in `dist-workspace.toml`; specify `host` for cross-compilation rather than relying on cargo-dist's default GitHub-hosted labels.
 
 - Tribunal's data for this repository (review guidance, memory notes and feedback records) is kept at https://github.com/burnt-labs/verona-agent-toolkit/tree/tribunal/data; what is kept and who can read it: https://github.com/burnt-labs/tribunal/blob/main/docs/data-policy.md. It is private: ask a Tribunal maintainer for read access.
+
 <!-- tribunal:learned-rules:end -->
